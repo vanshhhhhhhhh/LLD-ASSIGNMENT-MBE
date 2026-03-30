@@ -1,0 +1,22 @@
+### Exercise 3: Placement Eligibility Rules Engine - Approach Explanation
+
+#### 1. Problem Statement
+The original system for determining student placement eligibility was implemented within a single class, `EligibilityEngine`. This engine had to check multiple conditions: CGPA (CGR) thresholds, attendance percentages, earned credits, and disciplinary flags. The main issue was that all these checks were hardcoded into a long chain of `if/else` statements within the `evaluate` method. This made the code difficult to maintain, test, and extend as new eligibility rules were introduced.
+
+#### 2. SOLID Principles Violated
+- **Single Responsibility Principle (SRP):** The `EligibilityEngine` was doing too much. It was responsible for the logic of individual rules, the overall flow of evaluation, and even the formatting and printing of reports.
+- **Open/Closed Principle (OCP):** The `EligibilityEngine` was not closed for modification. Every time a new rule needed to be added (e.g., a "Backlog Check"), developers had to modify the core `evaluate` method, increasing the risk of breaking existing logic.
+
+#### 3. Approach and Design
+To solve these issues, we applied the **Strategy Pattern** and strictly followed SOLID principles:
+
+- **Abstraction (OCP):** We introduced the `Eligibility` interface with a single `check(StudentProfile s)` method. This allows the engine to treat all rules uniformly without knowing their specific details.
+- **Encapsulation (SRP):** Each eligibility rule was moved into its own dedicated class:
+    - `CGR`: Logic for CGPA thresholds.
+    - `AttendanceRule`: Logic for minimum attendance.
+    - `CreditsRule`: Logic for credit requirements.
+    - `DisciplinaryRule`: Logic for checking disciplinary flags.
+- **Refactored Engine:** The `EligibilityEngine` now maintains a `List<Eligibility>` of rules. During evaluation, it simply iterates through this list. This makes the system **Open for Extension** (we can add new rules by simply adding a new class to the list) and **Closed for Modification** (the engine's core logic remains unchanged).
+- **Separation of Concerns:** Reporting logic was extracted into a separate `ReportPrinter` class, ensuring that the engine only focuses on evaluation.
+
+By following this approach, the code is now much cleaner, rules can be tested in isolation, and adding new requirements is a seamless process that doesn't jeopardize the existing system.

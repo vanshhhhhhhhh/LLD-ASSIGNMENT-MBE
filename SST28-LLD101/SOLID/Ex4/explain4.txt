@@ -1,0 +1,110 @@
+Core Problem
+Earlier, HostelFeeCalculator.calculate() had:
+* A big switch-case for room types
+* Multiple if-else blocks for add-ons
+* Mixed money calculation, printing, and saving logic
+Whenever a new room type or add-on was added, the switch-case had to be modified.
+This violates the Open Closed Principle.
+________________
+
+
+What We Changed
+Instead of one big switch-case, we used abstraction and polymorphism.
+________________
+
+
+1. RoomPricing Interface
+We created a RoomPricing interface.
+Every room type like:
+* SingleRoomPricing
+* DoubleRoomPricing
+* TripleRoomPricing
+* DeluxeRoomPricing
+implements this interface.
+Each class defines:
+* Its own monthly fee
+* Its own deposit
+* Its own display name
+Now, the calculator does not check:
+* switch(roomType)
+
+
+Instead, it simply calls:
+* roomPricing.monthlyFee()
+* roomPricing.deposit()
+
+
+If we add a new room type, we just:
+1. Create a new class implementing RoomPricing
+2. Pass it to the calculator
+No modification inside the calculator logic.
+This satisfies Open Closed Principle.
+________________
+
+
+2. AddOnPricing Interface
+Similarly, we created an AddOnPricing interface.
+Each add-on like:
+* MessPricing
+* LaundryPricing
+* GymPricing
+implements this interface.
+Each add-on defines:
+* Its own monthly cost
+* Its own display name
+Now the calculator:
+* Loops through a list of AddOnPricing
+* Adds their costs
+No if-else needed.
+If we want a new add-on, we:
+1. Create a new class implementing AddOnPricing
+2. Add it to the list
+Again, no change in core logic.
+________________
+
+
+3. Calculator Responsibility
+Now HostelFeeCalculator only:
+* Calculates totals
+* Calls pricing methods
+* Sends result to receipt printer
+* Saves booking
+It does not:
+* Decide room logic
+* Decide add-on logic
+* Contain switch-case blocks
+This follows Single Responsibility Principle.
+________________
+
+
+4. Stretch Goal – Late Fee
+You noticed something important.
+Late fee is not really an add-on.
+It is a different kind of fee rule.
+So you created a FeePricing interface and LateFeePricing class.
+This is actually better design thinking.
+Now we can:
+* Add interest
+* Add penalty
+* Add seasonal surcharge
+Without changing core calculation logic.
+That is proper extensibility.
+________________
+
+
+SOLID Principles Used
+Single Responsibility
+Each class has one clear purpose: room pricing, add-on pricing, fee pricing, calculation, printing.
+Open Closed
+New room types or add-ons can be added by creating new classes. No switch-case modification.
+Liskov Substitution
+All room types can replace each other because they follow the same interface.
+Interface Segregation
+RoomPricing and AddOnPricing are small and focused.
+Dependency Inversion
+Calculator depends on abstractions (RoomPricing, AddOnPricing), not concrete classes.
+________________
+
+
+In One Line
+Instead of using switch-case to decide behavior, we moved behavior into classes and used polymorphism, making the system flexible, extensible, and clean.

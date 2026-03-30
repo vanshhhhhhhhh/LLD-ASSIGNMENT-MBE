@@ -1,0 +1,21 @@
+### Exercise 5: File Exporter Hierarchy - Approach Explanation
+
+#### 1. Problem Statement
+The `File Exporter Hierarchy` was designed to export student performance data into various formats (PDF, CSV, JSON). However, the original subclasses (`PdfExporter`, `CsvExporter`, `JsonExporter`) behaved inconsistently with the base `Exporter` class. This created surprises at runtime, such as `PdfExporter` throwing exceptions for valid inputs, and `CsvExporter` corrupting data by stripping characters without proper escaping.
+
+#### 2. SOLID Principles Violated
+- **Liskov Substitution Principle (LSP):** This was the primary violation. Subclasses were breaking the "contract" of the base class. 
+    - `PdfExporter` tightened preconditions by throwing an exception for content longer than 20 characters.
+    - `CsvExporter` changed the semantics of the data by silently dropping commas and newlines.
+    - `JsonExporter` handled certain edge cases differently, making it impossible for a caller to treat all `Exporter` objects interchangeably.
+- **Single Responsibility Principle (SRP):** Some exporters were attempting to handle validation (checking length, nulls) that should have been managed at a higher level or through a standard error-handling protocol.
+
+#### 3. Approach and Design
+To restore the Liskov Substitution Principle and improve system reliability, we implemented a **Contract-Based Design**:
+
+- **Explicit Base Contract:** We redefined the `Exporter` base class to establish clear rules. These rules (preconditions) are now enforced at the base level, ensuring that subclasses only focus on their specific formatting logic.
+- **Standardized Error Handling:** We introduced a robust `ExportResult` class that can carry either the successfully exported data or an error message. Instead of throwing runtime exceptions, subclasses like `PdfExporter` now return a designated `ExportResult` with an error status. This keeps the execution flow safe and predictable for any caller.
+- **Semantic Integrity:** `CsvExporter` was refactored to use proper escaping instead of simply removing characters. This ensures that the data is preserved accurately while still meeting the format's constraints.
+- **Centralized Validation:** Null checks and other general validations were moved from the subclasses to the `Exporter` base class. This simplifies the subclasses and ensures uniform behavior across all exporters.
+
+By adhering to the Liskov Substitution Principle, we have created a hierarchy where every subclass is a true substitute for its parent. This allows the system to be extended with new formats in the future without the need for `instanceof` checks or special error handling in the calling code.
