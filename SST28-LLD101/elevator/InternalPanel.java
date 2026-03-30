@@ -1,3 +1,4 @@
+package Elevator;
 public class InternalPanel {
     private ElevatorCar car;
     private ElevatorController controller;

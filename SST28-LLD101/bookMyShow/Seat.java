@@ -1,4 +1,4 @@
-package bookMyShow;
+package BookMyShow;
 
 public class Seat {
     private String id;

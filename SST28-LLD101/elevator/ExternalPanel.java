@@ -1,3 +1,4 @@
+package Elevator;
 public class ExternalPanel {
     private int floor;
     private ElevatorController controller;

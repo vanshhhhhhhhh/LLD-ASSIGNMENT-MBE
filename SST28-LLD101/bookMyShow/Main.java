@@ -1,4 +1,4 @@
-package bookMyShow;
+package BookMyShow;
 
 import java.util.Arrays;
 import java.util.List;
